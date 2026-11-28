@@ -53,7 +53,7 @@ There's a bunch of stuff still missing, here's a definitely-not-exhaustive list 
 
 ### Gameplay
 
-- [ ] Death conditions.
+- [x] ~~Death conditions.~~
 - [x] ~~"Win" conditions.~~
 - [x] ~~Day/night cycle, sleep.~~
     - [x] ~~Light and ratagotchi reaction.~~
@@ -93,7 +93,7 @@ Based on the above list of features, I came up with some sort of "road to 1.0.0"
 - [x] **0.7.0** Decay factors review (Gameplay).
 - [x] **0.8.0** Bonus/malus system (Gameplay).
 - [x] **0.9.0** Win conditions (Gameplay).
-- [ ] **1.0.0** Death conditions (Gameplay).
+- [x] **1.0.0** Death conditions (Gameplay).
 
 ## Disclaimer
 
