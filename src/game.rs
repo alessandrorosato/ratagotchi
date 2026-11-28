@@ -1,6 +1,6 @@
 use std::{io, sync::mpsc, thread, time::Duration};
 
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, Duration as ChronoDuration, Utc};
 use log::{error, info};
 use ratatui::{
     DefaultTerminal, Frame,
@@ -427,16 +427,8 @@ impl Game {
 
     pub fn update_stats(&mut self) {
         self.tick_decay(1.0);
-        let real_secs_delta = (Utc::now() - self.ratagotchi.birth).as_seconds_f32();
-        self.ratagotchi.age =
-            Self::convert_secs_to_game_days(real_secs_delta).min(RATAGOTCHI_RETIREMENT_AGE);
-        self.ratagotchi.update_weight();
-        if let Some(over) = self.is_over() {
-            self.ratagotchi.is_over = Some(over);
-            self.set_view(GameView::GameOver);
-            self.save_hall_of_fame();
-            self.save();
-        }
+        self.set_age_at(Utc::now());
+        self.check_game_over();
     }
 
     // Conversion (real to simulated):
@@ -643,37 +635,31 @@ impl Game {
 
     fn catchup(&mut self) {
         let retirement = self.ratagotchi.birth
-            + chrono::Duration::seconds(
+            + ChronoDuration::seconds(
                 Self::convert_game_days_to_secs(RATAGOTCHI_RETIREMENT_AGE) as i64
             );
         let catchup_end = Utc::now().min(retirement);
         let time_delta = (catchup_end - self.ratagotchi.last_update).as_seconds_f32();
-        let ticks_delta = time_delta * 2.0;
-        let mut remaining_ticks = ticks_delta;
+        let mut remaining_ticks = time_delta * 2.0;
         let mut elapsed_ticks = 0.0;
         while remaining_ticks > 0.0 {
             let chunk = remaining_ticks.min(GAME_CATCHUP_CHUNK_TICKS);
             self.tick_decay(chunk);
             remaining_ticks -= chunk;
             elapsed_ticks += chunk;
-            if let Some(GameOver::Dead(cause)) = self.is_over() {
-                let death_time = self.ratagotchi.last_update
-                    + chrono::Duration::milliseconds((elapsed_ticks * 500.0) as i64);
-                self.ratagotchi.age = Self::convert_secs_to_game_days(
-                    (death_time - self.ratagotchi.birth).as_seconds_f32(),
-                );
-                self.ratagotchi.update_weight();
-                self.ratagotchi.is_over = Some(GameOver::Dead(cause));
-                self.save_hall_of_fame();
-                self.save();
-                return;
+            if self.is_over().is_some() {
+                break;
             }
         }
-        self.ratagotchi.fitness_decay(catchup_end);
+        let end = self.ratagotchi.last_update
+            + ChronoDuration::milliseconds((elapsed_ticks * 500.0) as i64);
+        self.ratagotchi.fitness_decay(end);
+        self.set_age_at(end);
+        self.check_game_over();
         info!(
             "Caught up {} ({} ticks).",
-            human_friendly_time_delta(time_delta as i64),
-            ticks_delta
+            human_friendly_time_delta((elapsed_ticks / 2.0) as i64),
+            elapsed_ticks
         );
     }
 
@@ -812,6 +798,23 @@ impl Game {
                     error!("Error while getting storage folder: {}.", e);
                 }
             }
+        }
+    }
+
+    fn set_age_at(&mut self, at: DateTime<Utc>) {
+        let real_secs_delta = (at - self.ratagotchi.birth).as_seconds_f32();
+        self.ratagotchi.age =
+            Self::convert_secs_to_game_days(real_secs_delta).min(RATAGOTCHI_RETIREMENT_AGE);
+        self.ratagotchi.update_weight();
+    }
+
+    fn check_game_over(&mut self) {
+        if let Some(over) = self.is_over() {
+            self.ratagotchi.is_over = Some(over);
+            self.set_view(GameView::GameOver);
+            self.is_navigation_hidden = true;
+            self.save_hall_of_fame();
+            self.save();
         }
     }
 }
