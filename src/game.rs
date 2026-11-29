@@ -237,6 +237,8 @@ impl Game {
             GameState::Running => {
                 if self.ratagotchi.is_over.is_some() {
                     self.handle_key_event_game_over(key_event)
+                } else if self.activity_ticks > 0 || self.is_mini_game_running {
+                    self.handle_key_event_busy(key_event)
                 } else {
                     self.handle_key_event_running(key_event)
                 }
@@ -284,11 +286,21 @@ impl Game {
         }
     }
 
+    fn handle_key_event_busy(&mut self, key_event: KeyEvent) {
+        match key_event.code {
+            KeyCode::Char('q') => self.next_state(GameState::Exiting),
+            KeyCode::Left | KeyCode::Right if self.is_mini_game_running => {
+                self.change_minigame_pick()
+            }
+            _ => {}
+        }
+    }
+
     fn handle_key_event_running(&mut self, key_event: KeyEvent) {
         match key_event.code {
             KeyCode::Char('q') => self.next_state(GameState::Exiting),
-            KeyCode::Tab => self.next_view(),
-            KeyCode::BackTab => self.prev_view(),
+            KeyCode::Right | KeyCode::Tab => self.next_view(),
+            KeyCode::Left | KeyCode::BackTab => self.prev_view(),
             KeyCode::Enter => {
                 if self.ratagotchi.is_asleep && self.highlighted_tab.is_action() {
                     // Block actions while ratagotchi sleeps
@@ -312,20 +324,6 @@ impl Game {
             }
             KeyCode::Up => self.change_choice(ChoiceDirection::Up),
             KeyCode::Down => self.change_choice(ChoiceDirection::Down),
-            KeyCode::Right => {
-                if self.is_mini_game_running {
-                    self.change_minigame_pick();
-                } else if self.activity_ticks == 0 {
-                    self.next_view()
-                }
-            }
-            KeyCode::Left => {
-                if self.is_mini_game_running {
-                    self.change_minigame_pick();
-                } else if self.activity_ticks == 0 {
-                    self.prev_view();
-                }
-            }
             _ => {}
         }
     }
