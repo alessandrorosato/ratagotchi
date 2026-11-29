@@ -232,79 +232,101 @@ impl Game {
     }
 
     fn handle_key_event(&mut self, key_event: KeyEvent) {
-        if self.state == GameState::Menu {
-            match key_event.code {
-                KeyCode::Up => self.main_menu_index_decrease(),
-                KeyCode::Down => self.main_menu_index_increase(),
-                KeyCode::Enter => self.main_menu_action(),
-                KeyCode::Char('q') => self.exit = true,
-                KeyCode::Esc => self.main_menu_popup = false,
-                _ => {}
+        match self.state {
+            GameState::Menu => self.handle_key_event_menu(key_event),
+            GameState::Running => {
+                if self.ratagotchi.is_over.is_some() {
+                    self.handle_key_event_game_over(key_event)
+                } else {
+                    self.handle_key_event_running(key_event)
+                }
             }
-        } else if self.state == GameState::HallOfFame {
-            match key_event.code {
-                KeyCode::Up => self.hall_of_fame_index = self.hall_of_fame_index.saturating_sub(1),
-                KeyCode::Down => {
-                    let len = self.hall_of_fame.as_ref().map_or(0, Vec::len);
-                    self.hall_of_fame_index =
-                        (self.hall_of_fame_index + 1).min(len.saturating_sub(1));
-                }
-                KeyCode::Esc => {
-                    self.state = GameState::Menu;
-                    self.refresh_can_load();
-                }
-                KeyCode::Char('q') => self.exit = true,
-                _ => {}
+            GameState::HallOfFame => self.handle_key_event_hof(key_event),
+            GameState::CatchingUp | GameState::Exiting => {}
+        }
+    }
+
+    fn handle_key_event_menu(&mut self, key_event: KeyEvent) {
+        match key_event.code {
+            KeyCode::Up => self.main_menu_index_decrease(),
+            KeyCode::Down => self.main_menu_index_increase(),
+            KeyCode::Enter => self.main_menu_action(),
+            KeyCode::Char('q') => self.exit = true,
+            KeyCode::Esc => self.main_menu_popup = false,
+            _ => {}
+        }
+    }
+
+    fn handle_key_event_hof(&mut self, key_event: KeyEvent) {
+        match key_event.code {
+            KeyCode::Up => self.hall_of_fame_index = self.hall_of_fame_index.saturating_sub(1),
+            KeyCode::Down => {
+                let len = self.hall_of_fame.as_ref().map_or(0, Vec::len);
+                self.hall_of_fame_index = (self.hall_of_fame_index + 1).min(len.saturating_sub(1));
             }
-        } else {
-            match key_event.code {
-                KeyCode::Char('q') => self.next_state(GameState::Exiting),
-                KeyCode::Tab => self.next_view(),
-                KeyCode::BackTab => self.prev_view(),
-                KeyCode::Enter => {
-                    if self.ratagotchi.is_asleep && self.highlighted_tab.is_action() {
-                        // Block actions while ratagotchi sleeps
-                    } else {
-                        if self.jump_to_action() {
-                            self.is_navigation_hidden = true;
-                            self.do_action();
-                        } else if self.highlighted_tab == GameView::Lights {
-                            self.ratagotchi.is_dark = !self.ratagotchi.is_dark;
-                        } else if self.active_view != self.highlighted_tab {
-                            self.change_view();
-                        } else if self.highlighted_tab != GameView::Main {
-                            self.is_navigation_hidden = true;
-                            self.do_action();
-                        }
-                    }
-                }
-                KeyCode::Esc => {
-                    if self.is_over().is_some() {
-                        self.state = GameState::Menu;
-                        self.refresh_can_load();
-                    } else {
-                        self.set_view(GameView::Main);
-                        self.highlighted_tab = GameView::Main;
-                    }
-                }
-                KeyCode::Up => self.change_choice(ChoiceDirection::Up),
-                KeyCode::Down => self.change_choice(ChoiceDirection::Down),
-                KeyCode::Right => {
-                    if self.is_mini_game_running {
-                        self.change_minigame_pick();
-                    } else if self.activity_ticks == 0 {
-                        self.next_view()
-                    }
-                }
-                KeyCode::Left => {
-                    if self.is_mini_game_running {
-                        self.change_minigame_pick();
-                    } else if self.activity_ticks == 0 {
-                        self.prev_view();
-                    }
-                }
-                _ => {}
+            KeyCode::Esc => {
+                self.state = GameState::Menu;
+                self.refresh_can_load();
             }
+            KeyCode::Char('q') => self.exit = true,
+            _ => {}
+        }
+    }
+
+    fn handle_key_event_game_over(&mut self, key_event: KeyEvent) {
+        match key_event.code {
+            KeyCode::Char('q') => self.next_state(GameState::Exiting),
+            KeyCode::Esc => {
+                self.state = GameState::Menu;
+                self.refresh_can_load();
+            }
+            _ => {}
+        }
+    }
+
+    fn handle_key_event_running(&mut self, key_event: KeyEvent) {
+        match key_event.code {
+            KeyCode::Char('q') => self.next_state(GameState::Exiting),
+            KeyCode::Tab => self.next_view(),
+            KeyCode::BackTab => self.prev_view(),
+            KeyCode::Enter => {
+                if self.ratagotchi.is_asleep && self.highlighted_tab.is_action() {
+                    // Block actions while ratagotchi sleeps
+                } else {
+                    if self.jump_to_action() {
+                        self.is_navigation_hidden = true;
+                        self.do_action();
+                    } else if self.highlighted_tab == GameView::Lights {
+                        self.ratagotchi.is_dark = !self.ratagotchi.is_dark;
+                    } else if self.active_view != self.highlighted_tab {
+                        self.change_view();
+                    } else if self.highlighted_tab != GameView::Main {
+                        self.is_navigation_hidden = true;
+                        self.do_action();
+                    }
+                }
+            }
+            KeyCode::Esc => {
+                self.set_view(GameView::Main);
+                self.highlighted_tab = GameView::Main;
+            }
+            KeyCode::Up => self.change_choice(ChoiceDirection::Up),
+            KeyCode::Down => self.change_choice(ChoiceDirection::Down),
+            KeyCode::Right => {
+                if self.is_mini_game_running {
+                    self.change_minigame_pick();
+                } else if self.activity_ticks == 0 {
+                    self.next_view()
+                }
+            }
+            KeyCode::Left => {
+                if self.is_mini_game_running {
+                    self.change_minigame_pick();
+                } else if self.activity_ticks == 0 {
+                    self.prev_view();
+                }
+            }
+            _ => {}
         }
     }
 
