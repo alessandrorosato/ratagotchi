@@ -993,17 +993,21 @@ impl Ratagotchi {
 
     fn update_fitness(&mut self, variation: FitnessChange, multiplier: usize) {
         self.fitness.value = (self.fitness.value + variation.0 * multiplier as f32).clamp(0.5, 1.5);
-        self.fitness.last_update = Utc::now();
     }
 
     fn fitness_decay(&mut self, until: DateTime<Utc>) {
-        let time_delta = (until - self.fitness.last_update).as_seconds_f32();
+        let last_update = self.fitness.last_update;
+        let time_delta = (until - last_update).as_seconds_f32();
         let num_fitness_decays = (time_delta / RATAGOTCHI_FITNESS_DECAY_INTERVAL).floor() as usize;
         if num_fitness_decays > 0 {
             self.update_fitness(
                 FitnessChange(-RATAGOTCHI_FITNESS_CHANGE_S),
                 num_fitness_decays,
             );
+            self.fitness.last_update = last_update
+                + ChronoDuration::seconds(
+                    (RATAGOTCHI_FITNESS_DECAY_INTERVAL as usize * num_fitness_decays) as i64,
+                );
         }
     }
 
