@@ -46,55 +46,6 @@ cd ratagotchi
 cargo build --release
 ```
 
-
-## ToDo
-
-There's a bunch of stuff still missing, here's a definitely-not-exhaustive list of features I'd like to implement
-
-### Gameplay
-
-- [x] ~~Death conditions.~~
-- [x] ~~"Win" conditions.~~
-- [x] ~~Day/night cycle, sleep.~~
-    - [x] ~~Light and ratagotchi reaction.~~
-- [x] ~~Review all decay factors.~~
-- [x] ~~Something related to low discipline.~~
-- [x] ~~Actually implement dynamic bonus/malus multipliers.~~
-
-### UI
-
-- [x] ~~Redefine layouts to keep positioning of all elements consistent.~~
-- [x] ~~Improve navigation items (maybe more square-y).~~
-- [x] ~~Better bath "wave" (looks like a meatgrinder atm).~~
-- [x] ~~Low health/disease cue.~~
-- [x] ~~Play view:~~
-    - [x] ~~Lock choice once the second number is displayed.~~
-    - [x] ~~At the end of the final round, remove the frame still in Play view.~~
-- [x] ~~Visual ratagotchi variants based on its weight.~~
-- [x] ~~Hall of fame or cemetery for past ratagotchis.~~
-- [ ] Better sleep animations.
-
-### Misc
-
-- [x] ~~Setup build jobs for releases.~~
-- [ ] Web build.
-- [x] ~~Crates.io?~~
-
-## Roadmap
-
-Based on the above list of features, I came up with some sort of "road to 1.0.0". 
-
-- [x] **0.1.0** Going public with barebone release binaries.
-- [x] **0.2.0** UI rework: layouts refactoring and square-ish navigation items (UI).
-- [x] **0.3.0** Better bath animation and low health indicator (UI).
-- [x] **0.4.0** Visual variants based on weight (UI).
-- [x] **0.5.0** Discipline consequences (Gameplay).
-- [x] **0.6.0** Day/night cycle (UI/Gameplay).
-- [x] **0.7.0** Decay factors review (Gameplay).
-- [x] **0.8.0** Bonus/malus system (Gameplay).
-- [x] **0.9.0** Win conditions (Gameplay).
-- [x] **1.0.0** Death conditions (Gameplay).
-
 ## Disclaimer
 
 This project is mostly an excuse to learn and write some Rust, so it is very likely littered with unhortodox code and bad decisions. I encourage you to suggest changes in order to improve the code and expand my knowledge.
