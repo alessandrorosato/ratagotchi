@@ -34,11 +34,10 @@ impl MiniGame {
     }
 
     pub fn run(&mut self) -> Option<f32> {
-        // Force quit if all rounds have been played.
-        if self.scores.iter().all(Option::is_some) {
-            return self.end_game();
+        match self.round {
+            0 => self.start_game(),
+            _ => self.play_round(),
         }
-        self.check_current_round()
     }
 
     fn tick(&mut self) {
@@ -58,14 +57,6 @@ impl MiniGame {
                     self.next_round();
                 }
             }
-        }
-    }
-
-    fn check_current_round(&mut self) -> Option<f32> {
-        match self.round {
-            0 => self.start_game(),
-            1..=MINIGAME_NUM_ROUNDS => self.play_round(),
-            _ => self.end_game(),
         }
     }
 
@@ -100,6 +91,9 @@ impl MiniGame {
             }
         }
         self.tick();
+        if self.round > MINIGAME_NUM_ROUNDS {
+            return self.end_game();
+        }
         None
     }
 
