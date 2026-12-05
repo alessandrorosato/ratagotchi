@@ -505,7 +505,7 @@ impl Game {
 
     fn do_action(&mut self) {
         let bonus = self.ratagotchi.bonus_coefficient();
-        if self.active_view == GameView::Feed {
+        if self.highlighted_tab == GameView::Feed && self.active_view == GameView::Feed {
             let max_refusal_chance = match self.choice {
                 Choice::Top => RATAGOTCHI_REFUSAL_MAX_CHEESE,
                 Choice::Bottom => RATAGOTCHI_REFUSAL_MAX_RATFOOD,
