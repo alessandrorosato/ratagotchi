@@ -812,7 +812,7 @@ fn render_feed(game: &Game, area: Rect, buf: &mut Buffer) {
         .render(top_right, buf);
         self::render_image_as_paragraph(
             "assets/ratfood.png".to_string(),
-            top_right,
+            bottom_right,
             VerticalPosition::Center,
             None,
         )
