@@ -612,7 +612,7 @@ impl Game {
                             error!("Error while writing save file: {}.", e);
                         });
                     }
-                    Err(e) => error!("Error while getting storage folder: {}.", e),
+                    Err(e) => error!("Error while serialising save file: {}.", e),
                 };
             }
             Err(e) => {
@@ -777,7 +777,7 @@ impl Game {
                     match serde_json::from_slice::<Vec<Ratagotchi>>(&json_data) {
                         Ok(r) => Some(r),
                         Err(e) => {
-                            error!("Error while reading save file: {}.", e);
+                            error!("Error while reading hall of fame file: {}.", e);
                             None
                         }
                     }
@@ -811,7 +811,7 @@ impl Game {
                                 error!("Error while writing hall of fame file: {}.", e);
                             });
                         }
-                        Err(e) => error!("Error while getting storage folder: {}.", e),
+                        Err(e) => error!("Error while serialising hall of fame file: {}.", e),
                     };
                 }
                 Err(e) => {
